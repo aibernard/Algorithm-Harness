@@ -1,6 +1,6 @@
 out/
-.txt
+*.txt
 bin/
 .vscode/
 mytest/
-.log
+*.log

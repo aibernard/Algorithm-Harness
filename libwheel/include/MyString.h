@@ -2,13 +2,15 @@
  * @file MyString.h
  * @brief std::MyString
  *
- * @author benard
+ * @author bernard
  * @date 2026-05-31
- * @copyright Copyright (c) 2026 benard
+ * @copyright Copyright (c) 2026 bernard
  */
 
 #ifndef MYSTRING_H_
 #define MYSTRING_H_
+#include <cstddef>
+
 namespace myWheel {
     class MyString
     {
@@ -45,13 +47,6 @@ namespace myWheel {
              * @return 子字符串
              */
             MyString substr(size_t pos, size_t len) const;
-            /**
-             * @brief 获取子字符串
-             * @param start 起始位置
-             * @param end 结束位置
-             * @return 子字符串
-             */
-            MyString& substr(size_t start, size_t end) const;
             /**
              * @brief 查找子字符串
              * @param str 要查找的字符串
@@ -126,7 +121,7 @@ namespace myWheel {
              * @param other 要比较的字符串
              * @return 如果相等则返回true，否则返回false
              */
-            bool compare(const MySting& other) const;
+            bool compare(const MyString& other) const;
 
             /**
              * @brief 查找第一个匹配任意字符的位置
@@ -154,11 +149,12 @@ namespace myWheel {
              */
             size_t find_last_not_of(const MyString& str) const;
 
-            size_t npos = -1;
+            static const size_t npos = -1;
         private:
             char* m_str;
             size_t m_length;
-    }
+            size_t m_capacity;
+    };
 }
 
 

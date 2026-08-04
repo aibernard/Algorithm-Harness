@@ -4,12 +4,14 @@
 namespace myWheel {
 
     MyString::MyString() {
-        m_str = nullptr;
+        m_str = new char[1];
+        m_str[0] = '\0';
         m_length = 0;
+        m_capacity = 0;
     };
 
     MyString::MyString(const char* str) {
-        size_t str_length = strlen(str) + 1;
+        size_t str_length = my_strlen(str) + 1;
         m_str = new char[str_length];
         for (size_t i = 0; i < str_length; i++)
         {
@@ -18,8 +20,8 @@ namespace myWheel {
             else
                 break;
         }
-        m_str[m_length + 1] = '\0';
         m_length = str_length;
+        m_str[m_length] = '\0';
     };
 
     MyString::~MyString() {
@@ -30,17 +32,17 @@ namespace myWheel {
         if (this == &other 
                 || (this->m_str == other.data() || this->m_length == other.size())) {
             std::cout << "不允许拷贝自身" << std::endl;
-            return this;
+            return *this;
         }
         delete[] m_str;
         m_length = other.size();
-        char* o_str = other.data();
+        const char* o_str = other.data();
         m_str = new char[m_length + 1];
         for (size_t i = 0; i < m_length; i++) {
             m_str[i] = o_str[i];
         }
-        m_str[m_length + 1] = '\0';
-        
+        m_str[m_length] = '\0';
+        return *this;
     }
 
     bool MyString::operator==(const MyString& other) const {
@@ -50,7 +52,7 @@ namespace myWheel {
             return true;
         }
         if (this->m_length == other.size()) {
-            char* str = other.data();
+            const char* str = other.data();
             for (size_t i = 0; i < m_length; i++)
             {
                 if (m_str[i] != str[i]) {
@@ -67,14 +69,15 @@ namespace myWheel {
     };
 
     char MyString::operator[](size_t index) const {
-        if (index < 0 || index >= m_length) {
-            return '';
+        if (index >= m_length) {
+            // 想在索引越界时返回一个“空字符”（即 ASCII 码为 0 的空终止符），应该使用 '\0'
+            return '\0';
         }
         return m_str[index];
     };
     MyString MyString::operator+(const MyString& other) const {
         char* new_str = new char[m_length + other.size() + 1];
-        char* o_str = other.data();
+        const char* o_str = other.data();
         for (size_t i = 0; i < m_length + other.size(); i++)
         {
             if (i < m_length)
@@ -83,11 +86,11 @@ namespace myWheel {
                 new_str[i] = o_str[i - m_length];
         }
         new_str[m_length + other.size()] = '\0';
-        return new MyString(new_str);
+        return MyString(new_str);
     };
-    MyString& MyString::operator+=(const MyString& str) {
+    MyString& MyString::operator+=(const MyString& other) {
                 char* new_str = new char[m_length + other.size() + 1];
-        char* o_str = other.data();
+        const char* o_str = other.data();
         for (size_t i = 0; i < m_length + other.size(); i++)
         {
             if (i < m_length)
@@ -99,7 +102,7 @@ namespace myWheel {
         delete[] m_str;
         m_str = new_str;
         m_length = m_length + other.size();
-        return this;
+        return *this;
     };
 
     /**
@@ -139,26 +142,9 @@ namespace myWheel {
             new_str[i] = m_str[i];
         }
         new_str[len] = '\0';
-        return new MyString(new_str);
+        return MyString(new_str);
     };
-    /**
-     * @brief 获取子字符串,左开右闭区间[start, end)
-     * @param start 起始位置
-     * @param end 结束位置
-     * @return 子字符串
-     */
-    MyString& MyString::substr(size_t start, size_t end) const {
-        if (start < 0 || end >= m_length) {
-            return nullptr;
-        }
-        char* new_str = new char[end - start + 1];
-        for (size_t i = start; i < end; i++)
-        {
-            new_str[i] = m_str[i];
-        }
-        new_str[end] = "\0";
-        return new MyString(new_str);
-    };
+
     /**
      * @brief 查找子字符串
      * @param str 要查找的字符串
@@ -187,7 +173,7 @@ namespace myWheel {
      */
     MyString& MyString::replace(size_t pos, size_t len, const MyString& str) {
         // TODO
-        return nullptr;
+        return MyString temp{};
     };
 
     /**
@@ -197,7 +183,7 @@ namespace myWheel {
      */
     MyString& MyString::append(const MyString& str) {
         // TODO
-        return this;
+        return MyString temp{};
     };
 
     /**
@@ -207,7 +193,7 @@ namespace myWheel {
      */
     MyString& MyString::insert(size_t pos, const MyString& str) {
         // TODO
-        return this;
+        return MyString temp{};
     };
 
     /**
@@ -218,7 +204,7 @@ namespace myWheel {
      */
     MyString& MyString::erase(size_t pos, size_t len) {
         // TODO
-        return this;
+        return MyString temp{};
     };
     
      /**
@@ -227,7 +213,7 @@ namespace myWheel {
      */
     MyString& MyString::to_upper() {
         // TODO
-        return this;
+        return MyString temp{};
     };
     /**
      * @brief 转换为小写
@@ -235,7 +221,7 @@ namespace myWheel {
      */
     MyString& MyString::to_lower() {
         // TODO
-        return this;
+        return MyString temp{};
     };
     /**
      * @brief 获取字符串的哈希值
@@ -252,7 +238,7 @@ namespace myWheel {
     MyString& MyString::clear() {
         delete[] m_str;
         m_length = 0;
-        return this;
+        return MyString temp{};
     };
     /**
      * @brief 返回指向字符数据的指针
@@ -266,9 +252,9 @@ namespace myWheel {
      * @param other 要比较的字符串
      * @return 如果相等则返回true，否则返回false
      */
-    bool MyString::compare(const MySting& other) const {
+    bool MyString::compare(const MyString& other) const {
         // TODO
-        return nullptr;
+        return MyString temp{};
     };
 
     /**
@@ -278,7 +264,7 @@ namespace myWheel {
      */
     size_t MyString::find_first_of(const MyString& str) const {
         // TODO
-        return npos;
+        return MyString temp{};
     };
     /**
      * @brief 查找第一个不匹配任意字符的位置
@@ -308,4 +294,7 @@ namespace myWheel {
         // TODO
         return npos;
     };
+
+    
+
 }
